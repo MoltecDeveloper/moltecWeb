@@ -1,14 +1,21 @@
 // components/ProtectedRoute.jsx
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import authService from '../services/authService';
+import { useAuth } from '../context/authContext';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
-    const isLoggedIn = authService.isLoggedIn();
-    const isAdmin = authService.isAdmin();
+    const { isAuthenticated, isAdmin, loading } = useAuth();
 
-    // Si no está logueado, redirigir al login
-    if (!isLoggedIn) {
+    if (loading) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+                <p>Verificando sesión...</p>
+            </div>
+        );
+    }
+
+    // Si no está logueado o la sesión no fue validada, redirigir al login
+    if (!isAuthenticated) {
         return <Navigate to="/login" replace />;
     }
 

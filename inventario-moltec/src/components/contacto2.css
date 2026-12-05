@@ -10,7 +10,7 @@
    ============================================ */
 .contacto-section {
   padding: 4rem 0; /* Espaciado vertical superior e inferior */
-  font-family: Arial, sans-serif; /* Tipografía corporativa */
+  font-family: var(--font-sans); /* Tipografía corporativa */
   background-color: #fff; /* Fondo blanco */
   width: 100%; /* Ocupa todo el ancho disponible */
   display: flex; /* Usa flexbox para centrar */
@@ -28,9 +28,10 @@
   margin-bottom: 1.5rem; /* Espacio debajo del título */
   margin-top: 0; /* Sin margen superior */
   position: relative; /* Para posicionar el ::after */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
-  font-weight: 700; /* Negrita */
+  font-family: var(--font-sans); /* Tipografía consistente */
+  font-weight: 800; /* Negrita */
   line-height: 1.2; /* Altura de línea ajustada */
+  letter-spacing: -0.02em;
   width: 100%; /* Ocupa todo el ancho */
 }
 
@@ -38,10 +39,10 @@
 .contacto-title::after {
   content: ""; /* Elemento vacío */
   display: block; /* Se comporta como bloque */
-  width: 100px; /* Ancho de la línea */
+  width: 90px; /* Ancho de la línea */
   height: 4px; /* Grosor de la línea */
-  background: #131F2B; /* Color de la línea */
-  margin: 0.5rem auto 0; /* Centra horizontalmente con auto */
+  background: linear-gradient(90deg, #131F2B, #FFCC00); /* Color de la línea */
+  margin: 0.75rem auto 0; /* Centra horizontalmente con auto */
   border-radius: 2px; /* Bordes ligeramente redondeados */
 }
 
@@ -50,13 +51,13 @@
    Contenedor del formulario con todos los campos
    ============================================ */
 .contacto-form {
-  max-width: 400px; /* Ancho máximo del formulario (ORIGINAL) */
+  max-width: 460px; /* Ancho máximo del formulario */
   width: 100%; /* Ocupa todo el ancho disponible hasta el máximo */
   margin: 0 auto; /* Centra horizontalmente */
-  margin-bottom: 1.5rem; /* Margen inferior (ORIGINAL) */
+  margin-bottom: 1.5rem;
   display: flex; /* Usa flexbox */
   flex-direction: column; /* Organiza campos en columna */
-  align-items: center; /* Centra los elementos (ORIGINAL) */
+  align-items: center;
   padding: 0 1rem; /* Padding horizontal para móviles */
   box-sizing: border-box; /* Incluye padding en el cálculo del ancho */
 }
@@ -67,22 +68,23 @@
    ============================================ */
 .contacto-input,
 .contacto-textarea {
-  width: 100%; /* Ocupa todo el ancho del contenedor (ORIGINAL) */
-  margin-bottom: 10px; /* Espacio entre campos (ORIGINAL) */
-  padding: 8px; /* Espaciado interno (ORIGINAL) */
-  box-sizing: border-box; /* Para que padding no agrande el ancho (ORIGINAL) */
-  font-size: 16px; /* Tamaño de fuente (ORIGINAL) */
-  border: 1px solid #ccc; /* Borde gris claro (ORIGINAL) */
-  border-radius: 4px; /* Bordes redondeados (ORIGINAL) */
-  font-family: Arial, sans-serif; /* Tipografía consistente (ORIGINAL) */
-  outline: none; /* Elimina el outline por defecto */
-  transition: border-color 0.3s ease; /* Transición suave solo para el borde */
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 /* Estado focus (cuando el usuario hace clic en el campo) */
 .contacto-input:focus,
 .contacto-textarea:focus {
-  border-color: #131F2B; /* Borde más oscuro al enfocar */
+  border-color: #131F2B;
+  box-shadow: 0 0 0 3px rgba(19, 31, 43, 0.1);
 }
 
 /* Estado disabled (cuando el formulario está enviando) */
@@ -97,9 +99,9 @@
    Área de texto para el mensaje
    ============================================ */
 .contacto-textarea {
-  height: 100px; /* Altura fija (ORIGINAL) */
-  resize: vertical; /* Para poder cambiar tamaño vertical (ORIGINAL) */
-  font-family: Arial, sans-serif; /* Mantiene la tipografía */
+  height: 110px;
+  resize: vertical;
+  font-family: var(--font-sans);
 }
 
 /* ============================================
@@ -107,12 +109,12 @@
    Muestra errores de validación debajo de cada campo
    ============================================ */
 .contacto-error-message {
-  color: red; /* Color rojo para errores (ORIGINAL era inline style) */
-  font-size: 0.875rem; /* Texto pequeño */
-  margin: 0 0 10px 0; /* Margen inferior igual que los inputs */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
-  width: 100%; /* Ocupa todo el ancho */
-  text-align: left; /* Alineado a la izquierda */
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin: 0 0 10px 0;
+  font-family: var(--font-sans);
+  width: 100%;
+  text-align: left;
 }
 
 /* ============================================
@@ -120,21 +122,23 @@
    Botón principal del formulario
    ============================================ */
 .contacto-submit-btn {
-  padding: 10px 20px; /* Espaciado interno (ORIGINAL) */
-  cursor: pointer; /* Cursor de puntero (ORIGINAL) */
-  font-size: 16px; /* Tamaño de fuente (ORIGINAL) */
-  background-color: #131F2B; /* Fondo azul oscuro (ORIGINAL) */
-  color: white; /* Texto blanco (ORIGINAL) */
-  border: none; /* Sin borde (ORIGINAL) */
-  border-radius: 4px; /* Bordes redondeados (ORIGINAL) */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
-  transition: background-color 0.3s ease; /* Transición suave */
-  font-weight: normal; /* Peso normal de fuente */
+  padding: 12px 28px;
+  cursor: pointer;
+  font-size: 16px;
+  background-color: #131F2B;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  font-weight: 600;
 }
 
 /* Estado hover del botón */
 .contacto-submit-btn:hover:not(:disabled) {
-  background-color: #a8b3c1; /* Color hover (ORIGINAL) */
+  background-color: #1e3144;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(19, 31, 43, 0.2);
 }
 
 /* Estado disabled (cuando está enviando) */

@@ -9,7 +9,7 @@
    Contenedor principal del footer
    ============================================ */
 .moltec-footer {
-  font-family: Arial, sans-serif; /* Tipografía consistente */
+  font-family: var(--font-sans); /* Tipografía consistente */
   background-color: #131F2B; /* Color de fondo oscuro (ORIGINAL) */
   border-top: 1px solid #2a3441; /* Línea sutil más clara que el fondo (ORIGINAL) */
   padding: 40px 20px 20px; /* Padding: arriba, lados, abajo (ORIGINAL) */
@@ -40,15 +40,16 @@
    Sección con email, dirección, teléfono, WhatsApp
    ============================================ */
 .moltec-contact-info {
-  display: flex; /* Usa flexbox */
-  flex-direction: row; /* Los elementos van horizontalmente (ORIGINAL) */
-  justify-content: space-evenly; /* Distribución uniforme con espacios iguales (ORIGINAL) */
-  align-items: center; /* Centra verticalmente los elementos (ORIGINAL) */
-  gap: 40px; /* Espaciado entre cada elemento de contacto (ORIGINAL) */
-  margin-bottom: 30px; /* Margen inferior (ORIGINAL) */
-  max-width: 1000px; /* Limita el ancho máximo (ORIGINAL) */
-  margin-left: auto; /* Centra el contenedor (ORIGINAL) */
-  margin-right: auto; /* Centra el contenedor (ORIGINAL) */
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  gap: 28px;
+  margin-bottom: 30px;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* ============================================
@@ -69,12 +70,12 @@
    Labels como "Email:", "Dirección:", etc.
    ============================================ */
 .moltec-contact-label {
-  font-weight: 600; /* Texto semi-bold (ORIGINAL) */
-  font-size: 14px; /* Tamaño de fuente (ORIGINAL) */
-  color: #a8b3c1; /* Color gris claro para texto en fondo oscuro (ORIGINAL) */
-  text-transform: uppercase; /* Convierte a mayúsculas (ORIGINAL) */
-  letter-spacing: 0.5px; /* Espaciado entre letras (ORIGINAL) */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
+  font-weight: 600;
+  font-size: 14px;
+  color: #a8b3c1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: var(--font-sans);
 }
 
 /* ============================================
@@ -82,10 +83,10 @@
    Información de contacto (emails, direcciones, números)
    ============================================ */
 .moltec-contact-text {
-  font-size: 16px; /* Tamaño de fuente (ORIGINAL) */
-  color: #ffffff; /* Texto blanco para contrastar con fondo oscuro (ORIGINAL) */
-  line-height: 1.5; /* Altura de línea (ORIGINAL) */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
+  font-size: 16px;
+  color: #ffffff;
+  line-height: 1.5;
+  font-family: var(--font-sans);
 }
 
 /* ============================================
@@ -185,7 +186,7 @@
   font-size: 14px;
   font-weight: 500;
   transition: all 0.3s ease;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   color: #ffffff;
   white-space: nowrap; /* Evita que el texto se rompa en dos líneas */
 }
@@ -230,7 +231,7 @@
   font-size: 14px;
   color: #a8b3c1;
   text-align: center;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ============================================

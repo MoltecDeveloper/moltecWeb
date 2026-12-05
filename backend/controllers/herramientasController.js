@@ -599,18 +599,20 @@ const eliminarHerramienta = async (req, res) => {
 
     // Verificar que la herramienta existe y está activa
     const checkQuery = `
-      SELECT COUNT(*) as count 
+      SELECT ${TABLE_CONFIG.fields.nombre} as nombre
       FROM ${TABLE_CONFIG.tableName} 
       WHERE ${TABLE_CONFIG.primaryKey} = ? AND inventario_status = 1
     `;
     const [existing] = await db.query(checkQuery, [id]);
 
-    if (existing[0].count === 0) {
+    if (existing.length === 0) {
       return res.status(404).json({
         success: false,
         error: "Herramienta no encontrada o ya está eliminada",
       });
     }
+
+    const nombreHerramienta = existing[0].nombre;
 
     // Cambiar status a 0 (soft delete)
     const updateQuery = `
@@ -627,7 +629,7 @@ const eliminarHerramienta = async (req, res) => {
       getUserId(req) || 1,
       {
         id: id,
-        mensaje: "Herramienta desactivada (soft delete)",
+        nombre: nombreHerramienta,
       },
       req
     );

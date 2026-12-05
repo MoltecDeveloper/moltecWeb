@@ -1,0 +1,64 @@
+/* ============================================
+   MOLTEC S.A. - DESIGN SYSTEM GLOBAL
+   Tokens unificados para Landing, Login y Admin
+   ============================================ */
+
+:root {
+  /* Tipografía unificada */
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Paleta Corporativa MOLTEC */
+  --moltec-primary: #131F2B;
+  --moltec-primary-light: #1e3144;
+  --moltec-primary-dark: #0c141c;
+  --moltec-secondary: #FFCC00;
+  --moltec-secondary-hover: #e6b800;
+
+  /* Superficies y texto (Landing claro) */
+  --moltec-surface-white: #ffffff;
+  --moltec-surface-alt: #eef0f3;
+  --moltec-text-main: #131F2B;
+  --moltec-text-muted: #4a5568;
+  --moltec-border-light: #e2e8f0;
+
+  /* Estados */
+  --moltec-success: #38a169;
+  --moltec-warning: #dd6b20;
+  --moltec-error: #dc2626;
+  --moltec-info: #3182ce;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--moltec-text-main);
+  background-color: var(--moltec-surface-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 70px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    scroll-padding-top: 64px;
+  }
+}

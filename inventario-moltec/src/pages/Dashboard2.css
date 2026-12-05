@@ -25,7 +25,7 @@
   padding: 20px;
   background: var(--bg-base);
   min-height: 100vh;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-sans);
   color: var(--text-primary);
   min-width: 0;
   overflow-x: hidden;

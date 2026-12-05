@@ -51,8 +51,6 @@ class AuthService {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(normalizedUser));
 
-        console.log("Login exitoso, usuario guardado:", normalizedUser);
-
         return {
           success: true,
           data: {
@@ -72,13 +70,64 @@ class AuthService {
     }
   }
 
+  // Decodificar payload de JWT sin verificar firma (solo para leer exp en cliente)
+  decodeToken(token) {
+    try {
+      if (!token || typeof token !== "string") return null;
+      const parts = token.split(".");
+      if (parts.length !== 3) return null;
+
+      const base64Url = parts[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+      const jsonPayload = decodeURIComponent(
+        atob(padded)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error("Error decodificando token:", error);
+      return null;
+    }
+  }
+
+  // Obtener timestamp de expiración en milisegundos
+  getTokenExpiration(token) {
+    const decoded = this.decodeToken(token);
+    if (!decoded || typeof decoded.exp !== "number") return null;
+    return decoded.exp * 1000;
+  }
+
+  // Verificar si el token JWT ya expiró (o es inválido)
+  isTokenExpired(token) {
+    if (!token) return true;
+    const decoded = this.decodeToken(token);
+    if (!decoded) return true;
+    if (typeof decoded.exp !== "number") return false;
+    return Date.now() >= decoded.exp * 1000;
+  }
+
+  // Notificar globalmente que la sesión expiró o fue invalidada
+  handleSessionExpired(reason = "Tu sesión ha expirado. Por favor inicia sesión nuevamente.") {
+    const hadSession = !!(localStorage.getItem("token") || localStorage.getItem("user"));
+    this.logout();
+    if (hadSession && typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("auth:session-expired", {
+          detail: { reason },
+        })
+      );
+    }
+  }
+
   // Verificar token - COMPLETAMENTE REDISEÑADO
   async verifyToken() {
     const token = this.getToken();
 
     if (!token) {
-      console.log("No hay token disponible");
-      return { success: false, error: "No hay token" };
+      return { success: false, expired: true, error: "No hay token válido" };
     }
 
     try {
@@ -88,7 +137,7 @@ class AuthService {
         },
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok && data.valid) {
         // Normalizar los datos del usuario
@@ -97,36 +146,44 @@ class AuthService {
         // Actualizar localStorage con datos frescos del servidor
         localStorage.setItem("user", JSON.stringify(normalizedUser));
         
-        console.log("Token verificado exitosamente, usuario:", normalizedUser);
-        
         return { success: true, user: normalizedUser };
       } else {
-        console.log("Token inválido, limpiando sesión");
         this.logout();
-        return { success: false, error: "Token inválido" };
+        return {
+          success: false,
+          expired: response.status === 401 || !!data.expired,
+          error: data.message || "Token inválido",
+        };
       }
     } catch (error) {
       console.error("Error verificando token:", error);
-      // En caso de error de red, usar datos de localStorage si existen
-      const storedUser = this.getCurrentUser();
-      if (storedUser) {
-        console.log("Error de red, usando datos almacenados");
-        return { success: true, user: storedUser };
-      }
-      return { success: false, error: "Error de conexión" };
+      // No asumir sesión válida si no se pudo validar con el servidor
+      return {
+        success: false,
+        networkError: true,
+        error: "No se pudo validar la sesión con el servidor",
+      };
     }
   }
 
   // Cerrar sesión
   logout() {
-    console.log("Cerrando sesión");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
   }
 
-  // Obtener token
+  // Obtener token (limpia sesión automáticamente si ya expiró)
   getToken() {
-    return localStorage.getItem("token");
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+
+    if (this.isTokenExpired(token)) {
+      console.warn("Token expirado detectado en localStorage, limpiando sesión");
+      this.logout();
+      return null;
+    }
+
+    return token;
   }
 
   // Obtener usuario actual - MEJORADO con validación

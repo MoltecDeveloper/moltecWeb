@@ -59,8 +59,6 @@ const Login = () => {
     }
 
     try {
-      console.log("🔍 Intentando login con:", formData.usuario);
-
       // Usar el login del contexto
       const result = await login(formData.usuario.trim(), formData.password);
 
@@ -82,21 +80,18 @@ const Login = () => {
           }`
         );
 
-        console.log("✅ Login exitoso para:", userName);
-
         // NAVEGAR al dashboard después de un breve delay
         // setTimeout(() => {
         //   navigate("/dashboard");
         // }, 1500);
 
          setTimeout(() => {
-          navigate("/admin");
+          navigate("/admin/dashboard");
         }, 1500);
       } else {
         const errorMsg = result.error || "Error al iniciar sesión";
         setError(errorMsg);
         toast.error(errorMsg);
-        console.log("❌ Login fallido:", errorMsg);
       }
     } catch (error) {
       console.error("❌ Error inesperado en login:", error);

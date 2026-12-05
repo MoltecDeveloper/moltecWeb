@@ -1,5 +1,6 @@
 // context/AuthContext.jsx
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, useEffect, useCallback } from "react";
+import { toast } from "react-toastify";
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
@@ -16,83 +17,144 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const expireSession = useCallback(
+    (reason = "Tu sesión ha expirado. Por favor inicia sesión nuevamente.") => {
+      authService.logout();
+      setUser((prevUser) => {
+        if (prevUser) {
+          toast.warning(reason, { toastId: "session-expired" });
+        }
+        return null;
+      });
+    },
+    []
+  );
+
   // FUNCIÓN para inicializar la autenticación al cargar la app
   useEffect(() => {
     const initAuth = async () => {
-      console.log("🔄 Inicializando autenticación...");
-      
       try {
-        // Primero verificar si hay datos en localStorage
-        const storedUser = authService.getCurrentUser();
+        // getToken() limpia automáticamente si el JWT ya expiró localmente
         const token = authService.getToken();
-
-        console.log("📋 Datos almacenados:", { 
-          hasToken: !!token, 
-          hasUser: !!storedUser,
-          storedUser 
-        });
+        const storedUser = authService.getCurrentUser();
 
         if (storedUser && token) {
-          // Cargar usuario temporalmente desde localStorage (para UX inmediata)
-          setUser(storedUser);
-          console.log("✅ Usuario cargado desde localStorage");
-
-          // Luego verificar con el backend de forma asíncrona
-          console.log("🔍 Verificando token con el servidor...");
+          // Verificar con el backend ANTES de marcar la sesión como autenticada
           const result = await authService.verifyToken();
 
           if (result.success) {
-            console.log("✅ Token válido, usuario actualizado:", result.user);
             setUser(result.user);
           } else {
-            console.log("❌ Token inválido, limpiando sesión");
-            setUser(null);
             authService.logout();
+            setUser(null);
           }
         } else {
-          console.log("ℹ️ No hay sesión previa");
+          authService.logout();
           setUser(null);
         }
       } catch (error) {
         console.error("❌ Error inicializando auth:", error);
-        setUser(null);
         authService.logout();
+        setUser(null);
       } finally {
         setLoading(false);
-        console.log("🏁 Inicialización de auth completada");
       }
     };
 
     initAuth();
   }, []);
 
+  // Escuchar evento global de sesión expirada (disparado por peticiones API 401)
+  useEffect(() => {
+    const onSessionExpired = (event) => {
+      expireSession(event.detail?.reason);
+    };
+
+    const onStorageChange = (event) => {
+      if (event.key === "token" && !event.newValue) {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener("auth:session-expired", onSessionExpired);
+    window.addEventListener("storage", onStorageChange);
+
+    return () => {
+      window.removeEventListener("auth:session-expired", onSessionExpired);
+      window.removeEventListener("storage", onStorageChange);
+    };
+  }, [expireSession]);
+
+  // Temporizador automático de expiración y re-validación al volver a la pestaña
+  useEffect(() => {
+    if (!user) return;
+
+    const checkAndScheduleExpiration = () => {
+      const token = authService.getToken();
+      if (!token) {
+        expireSession();
+        return null;
+      }
+
+      const expMs = authService.getTokenExpiration(token);
+      if (!expMs) return null;
+
+      const remainingMs = expMs - Date.now();
+      if (remainingMs <= 0) {
+        expireSession();
+        return null;
+      }
+
+      const maxDelay = 2147483647; // Límite máximo de setTimeout en navegadores (~24.8 días)
+      const delay = Math.min(remainingMs, maxDelay);
+
+      return setTimeout(() => {
+        if (authService.isTokenExpired(authService.getToken())) {
+          expireSession();
+        }
+      }, delay);
+    };
+
+    let timerId = checkAndScheduleExpiration();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "hidden") return;
+      const token = authService.getToken();
+      if (!token) {
+        expireSession();
+      } else if (!timerId) {
+        timerId = checkAndScheduleExpiration();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("focus", handleVisibilityOrFocus);
+
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+    };
+  }, [user, expireSession]);
+
   // FUNCIÓN de login mejorada
   const login = async (usuario, password) => {
-    console.log("🔐 Intentando login para:", usuario);
-    
     try {
-      setLoading(true);
       const result = await authService.login(usuario, password);
       
       if (result.success) {
-        console.log("✅ Login exitoso:", result.data.user);
         setUser(result.data.user);
-      } else {
-        console.log("❌ Login fallido:", result.error);
       }
       
       return result;
     } catch (error) {
       console.error("❌ Error en login:", error);
       return { success: false, error: "Error inesperado" };
-    } finally {
-      setLoading(false);
     }
   };
 
   // FUNCIÓN de logout mejorada
   const logout = () => {
-    console.log("🚪 Cerrando sesión");
     authService.logout();
     setUser(null);
   };
@@ -131,20 +193,10 @@ export const AuthProvider = ({ children }) => {
           return true;
         }
       }
+      expireSession();
       return false;
     }
   };
-
-  // LOG para debugging (quitar en producción)
-  useEffect(() => {
-    console.log("🔄 AuthContext state updated:", {
-      hasUser: !!user,
-      isAuthenticated: !!user,
-      isAdmin: isAdmin(),
-      loading,
-      userDetails: user
-    });
-  }, [user, loading]);
 
   return (
     <AuthContext.Provider value={value}>

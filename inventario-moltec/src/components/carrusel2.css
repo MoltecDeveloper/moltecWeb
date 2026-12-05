@@ -11,10 +11,19 @@
   position: relative;
   width: 100%;
   max-width: 100%;
-  height: 400px;
+  height: clamp(280px, 52vh, 520px);
   margin: 0 auto;
   overflow: hidden;
   background-color: #131F2B; /* Color de fondo mientras carga */
+}
+
+.carousel-moltec::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(19, 31, 43, 0.45) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* ============================================

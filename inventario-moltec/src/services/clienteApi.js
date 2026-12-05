@@ -1,4 +1,6 @@
 // services/clientesApi.js - VERSIÓN CORREGIDA COMPLETA
+import authService from "./authService";
+
 // 🔧 CONFIGURACIÓN REUTILIZABLE - Cambiar para otros CRUDs
 const API_CONFIG = {
   baseURL: import.meta.env.VITE_API_URL,
@@ -29,10 +31,15 @@ class ClientesAPI {
         timeout: API_CONFIG.timeout,
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        authService.handleSessionExpired(data.message);
+        throw new Error(data.message || "Sesión expirada");
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || `HTTP Error: ${response.status}`);
+        throw new Error(data.error || data.message || `HTTP Error: ${response.status}`);
       }
 
       return data;

@@ -71,7 +71,7 @@
 
 /* === CONTENEDOR PRINCIPAL === */
 .crud-container {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   color: var(--text-primary);
   min-height: 100vh;
   padding: 0;

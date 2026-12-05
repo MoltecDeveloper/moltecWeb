@@ -90,66 +90,136 @@ const registrarEnBitacora = async (
 };
 
 /**
+ * 🌐 EXTRAER Y NORMALIZAR LA IP DEL CLIENTE
+ */
+const obtenerIpCliente = (req) => {
+  if (!req) return "Interno";
+
+  const forwarded = req.headers?.["x-forwarded-for"];
+  let ip = "";
+
+  if (typeof forwarded === "string" && forwarded.trim().length > 0) {
+    ip = forwarded.split(",")[0].trim();
+  } else {
+    ip =
+      req.headers?.["x-real-ip"] ||
+      req.ip ||
+      req.socket?.remoteAddress ||
+      req.connection?.remoteAddress ||
+      "";
+  }
+
+  if (!ip) return "IP desconocida";
+
+  // Normalizar IPv6-mapped IPv4 (::ffff:127.0.0.1 -> 127.0.0.1) y loopback
+  if (ip.startsWith("::ffff:")) {
+    ip = ip.slice(7);
+  }
+  if (ip === "::1") {
+    ip = "127.0.0.1";
+  }
+
+  return ip;
+};
+
+/**
  * 📄 CONSTRUIR DESCRIPCIÓN DETALLADA DEL EVENTO
  * INCLUYE IP EN LA DESCRIPCIÓN YA QUE NO HAY CAMPO SEPARADO
  */
-const construirDescripcion = (tipoEvento, detalles, req) => {
+const construirDescripcion = (tipoEvento, detalles = {}, req) => {
   const timestamp = new Date().toISOString();
-  const ip = req
-    ? req.ip || req.connection?.remoteAddress || "IP desconocida"
-    : "Interno";
+  const ip = obtenerIpCliente(req);
 
   let descripcion = `[${timestamp}] ${tipoEvento}`;
 
   // 🔍 Agregar detalles específicos según el tipo de evento
   switch (tipoEvento) {
     case TIPOS_EVENTO.CLIENTE_CREADO:
-      descripcion += ` - Cliente creado: "${detalles.nombre} ${detalles.apellido}"`;
+      descripcion += ` - Cliente creado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
+      if (detalles.correo) descripcion += ` (${detalles.correo})`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.CLIENTE_REGISTRO_SILENCIOSO:
+      descripcion += ` - Cliente registrado desde contacto: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
       if (detalles.correo) descripcion += ` (${detalles.correo})`;
       if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
     case TIPOS_EVENTO.CLIENTE_ACTUALIZADO:
-      descripcion += ` - Cliente actualizado: ID ${detalles.id}`;
-      if (detalles.nombre)
-        descripcion += ` - "${detalles.nombre} ${detalles.apellido}"`;
+      descripcion += ` - Cliente actualizado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
+      if (detalles.correo) descripcion += ` (${detalles.correo})`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
     case TIPOS_EVENTO.CLIENTE_ELIMINADO:
-      descripcion += ` - Cliente eliminado: "${detalles.nombre} ${detalles.apellido}" [ID: ${detalles.id}]`;
+      descripcion += ` - Cliente eliminado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
     case TIPOS_EVENTO.EMPLEADO_CREADO:
-      descripcion += ` - Empleado creado: "${detalles.nombre} ${detalles.apellido}"`;
+      descripcion += ` - Empleado creado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
       if (detalles.puesto) descripcion += ` - Puesto: ${detalles.puesto}`;
+      if (detalles.identificacion) descripcion += ` - ID/DPI: ${detalles.identificacion}`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.EMPLEADO_ACTUALIZADO:
+      descripcion += ` - Empleado actualizado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.EMPLEADO_ELIMINADO:
+      descripcion += ` - Empleado eliminado: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
       if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
     case TIPOS_EVENTO.HERRAMIENTA_CREADA:
-      descripcion += ` - Herramienta creada: "${detalles.nombre}"`;
+      descripcion += ` - Herramienta creada: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.marca) descripcion += ` (${detalles.marca})`;
+      if (detalles.modelo) descripcion += ` [Modelo: ${detalles.modelo}]`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.HERRAMIENTA_ACTUALIZADA:
+      descripcion += ` - Herramienta actualizada: "${detalles.nombre || "Sin nombre"}"`;
       if (detalles.marca) descripcion += ` (${detalles.marca})`;
       if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
+    case TIPOS_EVENTO.HERRAMIENTA_ELIMINADA:
+      descripcion += ` - Herramienta eliminada: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
     case TIPOS_EVENTO.HERRAMIENTA_INGRESO_STOCK:
-      descripcion += ` - Ingreso de stock: "${detalles.herramienta}"`;
+      descripcion += ` - Ingreso de herramienta: "${detalles.herramienta}"`;
       descripcion += ` - Cantidad: +${detalles.cantidad}`;
       descripcion += ` (${detalles.cantidadAnterior} → ${detalles.nuevaCantidad})`;
       if (detalles.motivo) descripcion += ` - Motivo: ${detalles.motivo}`;
       break;
 
     case TIPOS_EVENTO.HERRAMIENTA_SALIDA_STOCK:
-      descripcion += ` - Salida de stock: "${detalles.herramienta}"`;
+      descripcion += ` - Salida de herramienta: "${detalles.herramienta}"`;
       descripcion += ` - Cantidad: -${detalles.cantidad}`;
       descripcion += ` (${detalles.cantidadAnterior} → ${detalles.nuevaCantidad})`;
       if (detalles.motivo) descripcion += ` - Motivo: ${detalles.motivo}`;
       break;
 
-    case TIPOS_EVENTO.PROYECTO_CREADO:
-      descripcion += ` - Proyecto creado: "${detalles.nombre}"`;
-      if (detalles.cliente) descripcion += ` - Cliente: ${detalles.cliente}`;
-      if (detalles.responsable)
-        descripcion += ` - Responsable: ${detalles.responsable}`;
+    case TIPOS_EVENTO.MATERIAL_CREADO:
+      descripcion += ` - Material creado: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.medida) descripcion += ` (${detalles.medida})`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.MATERIAL_ACTUALIZADO:
+      descripcion += ` - Material actualizado: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.medida) descripcion += ` (${detalles.medida})`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.MATERIAL_ELIMINADO:
+      descripcion += ` - Material eliminado: "${detalles.nombre || "Sin nombre"}"`;
       if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
@@ -160,8 +230,48 @@ const construirDescripcion = (tipoEvento, detalles, req) => {
       if (detalles.motivo) descripcion += ` - Motivo: ${detalles.motivo}`;
       break;
 
+    case TIPOS_EVENTO.MATERIAL_SALIDA_STOCK:
+      descripcion += ` - Salida de material: "${detalles.material}"`;
+      descripcion += ` - Cantidad: -${detalles.cantidad}`;
+      descripcion += ` (${detalles.cantidadAnterior} → ${detalles.nuevaCantidad})`;
+      if (detalles.motivo) descripcion += ` - Motivo: ${detalles.motivo}`;
+      break;
+
+    case TIPOS_EVENTO.PROYECTO_CREADO:
+      descripcion += ` - Proyecto creado: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.numCotizacion) descripcion += ` (Cotización #${detalles.numCotizacion})`;
+      if (detalles.cliente) descripcion += ` - Cliente: ${detalles.cliente}`;
+      if (detalles.responsable) descripcion += ` - Responsable: ${detalles.responsable}`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.PROYECTO_ACTUALIZADO:
+      descripcion += ` - Proyecto actualizado: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.numCotizacion) descripcion += ` (Cotización #${detalles.numCotizacion})`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.PROYECTO_ELIMINADO:
+      descripcion += ` - Proyecto eliminado: "${detalles.nombre || "Sin nombre"}"`;
+      if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
+      break;
+
+    case TIPOS_EVENTO.USUARIO_LOGIN:
+      descripcion += ` - Inicio de sesión: "${detalles.usuario || ""}"`;
+      if (detalles.nombre) descripcion += ` (${detalles.nombre})`;
+      if (detalles.rol) descripcion += ` [${detalles.rol}]`;
+      break;
+
+    case TIPOS_EVENTO.USUARIO_LOGOUT:
+      descripcion += ` - Cierre de sesión: "${detalles.usuario || ""}"`;
+      if (detalles.nombre) descripcion += ` (${detalles.nombre})`;
+      break;
+
+    case TIPOS_EVENTO.ERROR_SISTEMA:
+      descripcion += ` - Error: ${detalles.mensaje || "Error no especificado"}`;
+      break;
+
     default:
-      // Para eventos no específicos, usar los detalles tal como vienen
       if (detalles.mensaje) {
         descripcion += ` - ${detalles.mensaje}`;
       }

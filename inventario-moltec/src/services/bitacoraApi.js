@@ -1,5 +1,6 @@
 // services/bitacoraApi.js - SIMPLIFICADO PARA TU ESQUEMA SQL
 // 📋 SERVICIO PARA API DE BITÁCORA - Sistema de Inventario MOLTEC S.A.
+import authService from "./authService";
 console.log('API URL:', import.meta.env.VITE_API_URL);
 const API_CONFIG = {
   baseURL: import.meta.env.VITE_API_URL,
@@ -57,7 +58,10 @@ class BitacoraAPI {
         } catch {
           errorData = { error: errorText };
         }
-        throw new Error(errorData.error || `HTTP Error: ${response.status}`);
+        if (response.status === 401) {
+          authService.handleSessionExpired(errorData.message);
+        }
+        throw new Error(errorData.error || errorData.message || `HTTP Error: ${response.status}`);
       }
 
       const data = await response.json();

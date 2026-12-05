@@ -3,11 +3,22 @@ import "./navbar.css";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   // Cerrar menú cuando se hace clic en un enlace
   const handleLinkClick = () => {
     setIsMenuOpen(false);
   };
+
+  // Detectar scroll para efecto visual en navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Cerrar menú con ESC y prevenir scroll
   useEffect(() => {
@@ -33,7 +44,7 @@ const Navbar = () => {
   // Cerrar menú al redimensionar ventana
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768 && isMenuOpen) {
+      if (window.innerWidth > 900 && isMenuOpen) {
         setIsMenuOpen(false);
       }
     };
@@ -42,12 +53,20 @@ const Navbar = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, [isMenuOpen]);
 
+  const scrollToTop = (e) => {
+    e.preventDefault();
+    setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <>
-      <div className="navbar">
-        <img className="logo" src="LogoMoltecV2.png" alt="logo moltec" />
+      <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+        <a href="#top" className="logo-link" onClick={scrollToTop} aria-label="Ir al inicio de MOLTEC S.A.">
+          <img className="logo" src="/LogoMoltecV2.png" alt="Logo Constructora MOLTEC S.A." />
+        </a>
         
-        <nav>
+        <nav aria-label="Navegación principal">
           <ul className={`nav__links ${isMenuOpen ? 'nav__links--active' : ''}`}>
             <li>
               <a href="#quienes" onClick={handleLinkClick}>¿QUIÉNES SOMOS?</a>
@@ -67,17 +86,19 @@ const Navbar = () => {
           </ul>
         </nav>
 
-        {/* Botón hamburguesa - solo visible en móvil */}
+        {/* Botón hamburguesa - visible en tablet/móvil */}
         <button
+          type="button"
           className={`hamburger ${isMenuOpen ? 'hamburger--active' : ''}`}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Menú de navegación"
+          aria-label={isMenuOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
+          aria-expanded={isMenuOpen}
         >
           <span></span>
           <span></span>
           <span></span>
         </button>
-      </div>
+      </header>
 
       {/* Overlay para cerrar menú en móvil */}
       {isMenuOpen && (

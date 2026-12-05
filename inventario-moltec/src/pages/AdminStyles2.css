@@ -37,7 +37,7 @@
   display: flex;
   min-height: 100vh;
   background-color: var(--bg-base);
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* === CONTENIDO PRINCIPAL === */
@@ -65,7 +65,7 @@
   align-items: center;
   height: 100vh;
   background-color: var(--bg-base);
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   color: var(--text-primary);
 }
 

@@ -1,32 +1,32 @@
-/* //Conexion
-const mysql = require('mysql2');
-require('dotenv').config();
+//Conexion Local
+// const mysql = require('mysql2');
+// require('dotenv').config();
 
-// Crear el pool de conexiones
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-});
+// // Crear el pool de conexiones
+// const pool = mysql.createPool({
+//     host: process.env.DB_HOST,
+//     user: process.env.DB_USER,
+//     password: process.env.DB_PASSWORD,
+//     database: process.env.DB_NAME,
+//     waitForConnections: true,
+//     connectionLimit: 10,
+//     queueLimit: 0
+// });
 
-// Convertir a promesas para usar async/await
-const promisePool = pool.promise();
+// // Convertir a promesas para usar async/await
+// const promisePool = pool.promise();
 
-promisePool.getConnection()
-  .then(conn => {
-    console.log("✅ Conexión a la base de datos establecida correctamente");
-    conn.release(); // liberamos la conexión
-  })
-  .catch(err => {
-    console.error("❌ Error al conectar a la base de datos:", err.message);
-  });
+// promisePool.getConnection()
+//   .then(conn => {
+//     console.log("✅ Conexión a la base de datos establecida correctamente");
+//     conn.release(); // liberamos la conexión
+//   })
+//   .catch(err => {
+//     console.error("❌ Error al conectar a la base de datos:", err.message);
+//   });
   
 
-module.exports = promisePool; */
+// module.exports = promisePool;
 
 // Conexion NUBE ---------------------------------------------------
 const mysql = require('mysql2');
@@ -35,7 +35,7 @@ require('dotenv').config();
 // 🔗 POOL CON PUERTO RAILWAY CONFIGURADO
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
-    port: process.env.DB_PORT || 17479,  // 🔧 USA LA VARIABLE ENV
+    port: process.env.DB_PORT || 4000,  // 🔧 USA LA VARIABLE ENV
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
@@ -44,9 +44,10 @@ const pool = mysql.createPool({
     queueLimit: 0,
     acquireTimeout: 30000,    // 30 segundos timeout
     timeout: 30000,
-    reconnect: true,
+    //reconnect: true,
     ssl: {
-        rejectUnauthorized: false  // 🔐 REQUERIDO PARA RAILWAY
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true // TiDB exige conexión segura
     }
 });
 

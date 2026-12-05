@@ -324,30 +324,26 @@
 
 // export default Admin;
 
-// admin.jsx - Panel con Sidebar Responsive
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+// admin.jsx - Panel con Sidebar Responsive y Rutas Segmentadas
+import React from 'react';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/authContext';
 import Sidebar from '../components/sidebar2';
-import MaterialesCRUD from '../pages/MaterialesCRUD2';
-import ClientesCRUD from '../pages/ClientesCRUD2';
-import EmpleadosCRUD from '../pages/EmpleadosCRUD2';
-import HerramientasCRUD from '../pages/HerramientasCRUD2';
-import ProyectosCRUD from '../pages/ProyectosCRUD2';
-import DashboardStats from '../pages/DashboardStats2';
-import BitacoraCRUD from '../pages/Bitacora2';
 import { toast } from 'react-toastify';
 import './AdminStyles2.css';
 
 const Admin = () => {
-  const [activeSection, setActiveSection] = useState('dashboard');
   const { user, logout, isAdmin, getUserName, getUserRole } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Manejo del cambio de sección
+  // Obtener sección activa directamente desde la URL (/admin/<seccion>)
+  const pathSegments = location.pathname.split('/').filter(Boolean);
+  const activeSection = pathSegments[1] || 'dashboard';
+
+  // Manejo del cambio de sección navegando a su ruta dedicada
   const handleSectionChange = (section) => {
-    setActiveSection(section);
-    console.log(`📱 Navegando a: ${section}`);
+    navigate(`/admin/${section}`);
   };
 
   // Manejo del logout
@@ -369,43 +365,6 @@ const Admin = () => {
     );
   }
 
-  // Renderizar contenido según la sección activa
-  const renderContent = () => {
-    switch (activeSection) {
-      case 'dashboard':
-        return <DashboardStats />;
-      case 'materiales':
-        return <MaterialesCRUD />;
-      case 'herramientas':
-        return <HerramientasCRUD />;
-      case 'clientes':
-        return <ClientesCRUD />;
-      case 'empleados':
-        return <EmpleadosCRUD />;
-      case 'proyectos':
-        return <ProyectosCRUD />;
-      case 'bitacora':
-        return <BitacoraCRUD />;
-      case 'solo-admin':
-        return (
-          <div className="admin-content-section">
-            <h1 className="admin-section-title">👑 Panel Solo para Administradores</h1>
-            <div className="admin-only-card">
-              <h2>🔒 Área Restringida</h2>
-              <p>Esta sección es visible solo para administradores.</p>
-            </div>
-          </div>
-        );
-      default:
-        return (
-          <div className="admin-content-section">
-            <h1 className="admin-section-title">❓ Sección no encontrada</h1>
-            <p>La sección "{activeSection}" no existe.</p>
-          </div>
-        );
-    }
-  };
-
   return (
     <div className="admin-container">
       <Sidebar
@@ -418,7 +377,7 @@ const Admin = () => {
       />
       
       <main className="admin-main-content">
-        {renderContent()}
+        <Outlet />
       </main>
     </div>
   );

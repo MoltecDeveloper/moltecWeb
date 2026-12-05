@@ -1,4 +1,5 @@
 // services/dashboardApi.js - Servicio API para Dashboard MOLTEC S.A.
+import authService from './authService';
 
 // 🔧 CONFIGURACIÓN DE LA API
 const API_CONFIG = {
@@ -27,10 +28,15 @@ class DashboardAPI {
         ...options
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        authService.handleSessionExpired(data.message);
+        throw new Error(data.message || 'Sesión expirada');
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || `Error ${response.status}: ${response.statusText}`);
+        throw new Error(data.error || data.message || `Error ${response.status}: ${response.statusText}`);
       }
 
       return data;

@@ -84,7 +84,7 @@ const Ubicacion = () => {
           attributionControl={true} // Muestra atribución de OpenStreetMap
           zoomControl={true} // Muestra controles de zoom (+/-)
           doubleClickZoom={true} // Habilita zoom con doble clic
-          scrollWheelZoom={true} // Habilita zoom con scroll del mouse
+          scrollWheelZoom={false} // Evita capturar el scroll de la página
           dragging={true} // Habilita arrastrar el mapa
           touchZoom={true} // Habilita zoom táctil en móviles
           animate={true} // Habilita animaciones suaves

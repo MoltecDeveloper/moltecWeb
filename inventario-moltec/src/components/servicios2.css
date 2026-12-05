@@ -8,7 +8,7 @@
    SECCIÓN SERVICIOS
    ============================================ */
 .servicios-section {
-  padding: 3rem 1rem;
+  padding: 4rem 1.5rem;
   background-color: #fff;
 }
 
@@ -19,21 +19,22 @@
   text-align: center;
   font-size: 2.5rem;
   color: #131F2B;
-  margin-bottom: 1.5rem;
-  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+  margin-top: 0;
   position: relative;
-  font-family: Arial, sans-serif;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .servicios-title-main::after {
   content: "";
   display: block;
-  width: 100px;
+  width: 90px;
   height: 4px;
-  background: #131F2B;
-  margin: 0.5rem auto;
+  background: linear-gradient(90deg, #131F2B, #FFCC00);
+  margin: 0.75rem auto 0;
   border-radius: 2px;
 }
 
@@ -41,11 +42,13 @@
    GRID DE SERVICIOS
    ============================================ */
 .servicios-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 40px;
-  padding: 25px;
-  max-width: 70%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 36px;
+  padding: 20px 10px;
+  max-width: 1140px;
+  width: 100%;
   margin: 0 auto;
   text-align: center;
 }
@@ -57,6 +60,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 0 1 180px;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
               box-shadow 0.3s ease;
   cursor: pointer;
@@ -87,7 +91,7 @@
 /* Efecto adicional en hover del icono */
 .servicios-item:hover .servicios-icon {
   background-color: #1a2938;
-  box-shadow: 0 8px 25px rgba(19, 31, 43, 0.3);
+  box-shadow: 0 8px 25px rgba(19, 31, 43, 0.3), 0 0 0 3px #FFCC00;
 }
 
 /* Efecto de brillo animado en hover */
@@ -133,16 +137,16 @@
 .servicios-title {
   margin-top: 15px;
   color: #131F2B;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  max-width: 150px;
-  font-family: Arial, sans-serif;
+  max-width: 170px;
+  font-family: var(--font-sans);
   transition: color 0.3s ease;
 }
 
-/* Cambio de color en hover */
+/* Cambio de color en hover manteniendo alto contraste */
 .servicios-item:hover .servicios-title {
-  color: #FFCC00;
+  color: #131F2B;
 }
 
 /* ============================================
@@ -155,17 +159,17 @@
 
   /* 🔧 AJUSTE DEL TÍTULO PRINCIPAL EN TABLETS */
   .servicios-title-main {
-    font-size: 3rem; /* Consistente con info3.css */
+    font-size: 2.125rem;
   }
 
   .servicios-title-main::after {
-    width: 120px;
+    width: 80px;
   }
 
   .servicios-grid {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 35px;
-    max-width: 85%;
+    gap: 32px;
+    max-width: 95%;
     padding: 20px;
   }
 
@@ -374,7 +378,7 @@
    ============================================ */
 @media (min-width: 1200px) {
   .servicios-grid {
-    max-width: 65%;
+    max-width: 1100px;
   }
 
   /* Hover más pronunciado en pantallas grandes */

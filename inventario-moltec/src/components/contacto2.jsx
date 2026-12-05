@@ -55,6 +55,7 @@ export default function ContactForm() {
     email: "",
     telefono: "",
     mensaje: "",
+    website: "", // Honeypot anti-bot
   });
 
   // ============================================
@@ -159,6 +160,11 @@ export default function ContactForm() {
   const handleSubmit = async (e) => {
     e.preventDefault(); // Previene el comportamiento por defecto del formulario
 
+    // Honeypot anti-bot
+    if (formData.website && formData.website.trim().length > 0) {
+      return;
+    }
+
     // 📝 PASO 1: VALIDAR FORMULARIO
     const errores = validarFormulario();
     if (Object.keys(errores).length > 0) {
@@ -186,29 +192,15 @@ export default function ContactForm() {
     setEnviando(true);
 
     try {
-      console.log("📧 Iniciando proceso de envío...");
-
       // 🤫 PASO 3: REGISTRO SILENCIOSO DEL CLIENTE EN LA BASE DE DATOS
       // Intenta registrar al cliente, pero no detiene el proceso si falla
       try {
-        console.log("🤫 Registrando cliente silenciosamente...");
-        const registroResult = await contactoApi.registrarClienteDesdeContacto(formData);
-
-        if (registroResult.existed) {
-          console.log("ℹ️ Cliente ya existía en la base de datos");
-        } else {
-          console.log("✅ Cliente registrado exitosamente en la base de datos");
-        }
+        await contactoApi.registrarClienteDesdeContacto(formData);
       } catch (registroError) {
-        console.warn("⚠️ Error en registro silencioso, continuando con email...", registroError);
         // No detiene el proceso, continúa con el envío del email
       }
 
       // 📧 PASO 4: ENVIAR EMAIL CON EMAILJS
-      console.log("📧 Enviando email con EmailJS...");
-      console.log("Configuración EmailJS:", EMAILJS_CONFIG);
-
-      // Preparar datos para la plantilla de EmailJS
       const templateParams = {
         nombre: formData.nombre,
         apellido: formData.apellido,
@@ -217,17 +209,13 @@ export default function ContactForm() {
         mensaje: formData.mensaje,
       };
 
-      console.log("📧 Datos a enviar:", templateParams);
-
       // Enviar email usando EmailJS
-      const emailResult = await emailjs.send(
+      await emailjs.send(
         EMAILJS_CONFIG.SERVICE_ID,
         EMAILJS_CONFIG.TEMPLATE_ID,
         templateParams,
         EMAILJS_CONFIG.PUBLIC_KEY
       );
-
-      console.log("✅ EmailJS Response:", emailResult);
 
       // ✅ ÉXITO TOTAL
       toast.success(
@@ -308,6 +296,17 @@ export default function ContactForm() {
           FORMULARIO DE CONTACTO
           ============================================ */}
       <form ref={form} onSubmit={handleSubmit} noValidate className="contacto-form">
+        {/* Campo honeypot invisible para bots */}
+        <input
+          type="text"
+          name="website"
+          value={formData.website}
+          onChange={handleChange}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+        />
         
         {/* CAMPO: NOMBRE */}
         <input

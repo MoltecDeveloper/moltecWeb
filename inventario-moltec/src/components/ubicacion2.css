@@ -10,7 +10,7 @@
    ============================================ */
 .ubicacion-section {
   padding: 4rem 0; /* Espaciado vertical superior e inferior */
-  font-family: Arial, sans-serif; /* Tipografía corporativa */
+  font-family: var(--font-sans); /* Tipografía corporativa */
   background-color: #fff; /* Fondo blanco */
   width: 100%; /* Ocupa todo el ancho disponible */
   display: flex; /* Usa flexbox para centrar contenido */
@@ -29,9 +29,10 @@
   margin-bottom: 1.5rem; /* Espacio debajo del título */
   margin-top: 0; /* Sin margen superior */
   position: relative; /* Para posicionar el ::after */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
-  font-weight: 700; /* Negrita */
+  font-family: var(--font-sans); /* Tipografía consistente */
+  font-weight: 800; /* Negrita */
   line-height: 1.2; /* Altura de línea ajustada */
+  letter-spacing: -0.02em;
   width: 100%; /* Ocupa todo el ancho */
 }
 
@@ -39,10 +40,10 @@
 .ubicacion-title::after {
   content: ""; /* Elemento vacío */
   display: block; /* Se comporta como bloque */
-  width: 100px; /* Ancho de la línea */
+  width: 90px; /* Ancho de la línea */
   height: 4px; /* Grosor de la línea */
-  background: #131F2B; /* Color de la línea */
-  margin: 0.5rem auto 0; /* Centra horizontalmente con auto */
+  background: linear-gradient(90deg, #131F2B, #FFCC00); /* Color de la línea */
+  margin: 0.75rem auto 0; /* Centra horizontalmente con auto */
   border-radius: 2px; /* Bordes ligeramente redondeados */
 }
 
@@ -57,9 +58,9 @@
   width: 100%; /* Ocupa todo el ancho del contenedor padre */
   
   /* ESTILOS VISUALES */
-  font-family: Arial, sans-serif; /* Tipografía consistente */
+  font-family: var(--font-sans); /* Tipografía consistente */
   font-size: 1.125rem; /* Tamaño de fuente legible (18px) */
-  color: #6c757d; /* Color gris para texto secundario */
+  color: #4a5568; /* Color gris legible */
   
   /* ESPACIADO */
   margin-bottom: 2rem; /* Espacio debajo del texto */
@@ -92,8 +93,8 @@
    ============================================ */
 .ubicacion-mapa-container {
   height: 450px; /* Altura fija del mapa */
-  width: 65%; /* 65% del ancho disponible */
-  min-width: 300px; /* Ancho mínimo para móviles */
+  width: min(1000px, 90%);
+  min-width: 0;
   border-radius: 12px; /* Bordes redondeados */
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Sombra suave */
   border: 2px solid #e9ecef; /* Borde gris claro */

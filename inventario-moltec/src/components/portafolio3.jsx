@@ -21,7 +21,7 @@ const projects = [
   {
     id: 1,
     title: "OFICINAS CORPORATIVAS PERGAMINOS",
-    location: "Zona 12 , Cdad. de Guatemala",
+    location: "Zona 12, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/PergaminosZ12/perg1.webp",
@@ -33,7 +33,7 @@ const projects = [
   {
     id: 2,
     title: "AMPLIACIÓN DE TERRAZA",
-    location: "Zona 14 , Cdad. de Guatemala",
+    location: "Zona 14, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/TerrazaZ14/terraza1.webp",
@@ -45,7 +45,7 @@ const projects = [
   {
     id: 3,
     title: "BODEGA",
-    location: "Zona 12 , Cdad. de Guatemala",
+    location: "Zona 12, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/BodegaZ12/bod1.webp",
@@ -57,7 +57,7 @@ const projects = [
   {
     id: 4,
     title: "CLÍNICA DENTAL DENTALE",
-    location: "Zona 9 , Cdad. de Guatemala",
+    location: "Zona 9, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/DentaleZ9/dentale1.webp",
@@ -69,7 +69,7 @@ const projects = [
   {
     id: 5,
     title: "FLORISTERÍA SIEMBRA VISIÓN",
-    location: "Zona 10 , Cdad. de Guatemala",
+    location: "Zona 10, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/FloresZ10/flores1.webp",
@@ -81,7 +81,7 @@ const projects = [
   {
     id: 6,
     title: "REMODELACIÓN LOBBY TADEUS",
-    location: "Zona 14 , Cdad. de Guatemala",
+    location: "Zona 14, Cdad. de Guatemala",
     description: "",
     images: [
       "/imagesPort/TadeusZ14/tadeus1.webp",

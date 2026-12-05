@@ -8,7 +8,11 @@ const verifyToken = (req, res, next) => {
   const token = req.headers["authorization"]?.split(" ")[1]; // Bearer TOKEN
 
   if (!token) {
-    return res.status(403).json({ message: "No se proporcionó un token" });
+    return res.status(401).json({
+      message: "No se proporcionó un token",
+      code: "TOKEN_MISSING",
+      expired: true,
+    });
   }
 
   try {
@@ -17,7 +21,18 @@ const verifyToken = (req, res, next) => {
     req.user = decoded; // Guardar la información del usuario en la request
     next();
   } catch (error) {
-    return res.status(401).json({ message: "Token inválido" });
+    if (error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        message: "Tu sesión ha expirado. Por favor inicia sesión nuevamente.",
+        code: "TOKEN_EXPIRED",
+        expired: true,
+      });
+    }
+    return res.status(401).json({
+      message: "Token inválido",
+      code: "TOKEN_INVALID",
+      expired: false,
+    });
   }
 };
 

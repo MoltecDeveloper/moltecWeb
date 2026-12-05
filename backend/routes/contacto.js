@@ -7,20 +7,26 @@ const db = require('../db');
 const registroLimitStore = new Map();
 
 // 🛡️ RATE LIMITING PARA REGISTRO DE CLIENTES
-const rateLimitRegistro = (req, res, next) => {
-  const clientIP = req.ip || req.connection.remoteAddress;
-  const now = Date.now();
-  const windowMs = 5 * 60 * 1000; // 5 minutos
-  const maxRequests = 5; // Máximo 5 registros cada 5 minutos
+const RATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutos
+const MAX_REGISTRO_REQUESTS = 5;
 
-  if (!registroLimitStore.has(clientIP)) {
-    registroLimitStore.set(clientIP, []);
+const rateLimitRegistro = (req, res, next) => {
+  const clientIP = req.ip || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+
+  // Limpiar IPs expiradas para evitar fuga de memoria
+  for (const [ip, timestamps] of registroLimitStore.entries()) {
+    const valid = timestamps.filter(ts => now - ts < RATE_WINDOW_MS);
+    if (valid.length === 0) {
+      registroLimitStore.delete(ip);
+    } else {
+      registroLimitStore.set(ip, valid);
+    }
   }
 
-  const requests = registroLimitStore.get(clientIP);
-  const recentRequests = requests.filter(timestamp => now - timestamp < windowMs);
-  
-  if (recentRequests.length >= maxRequests) {
+  const recentRequests = registroLimitStore.get(clientIP) || [];
+
+  if (recentRequests.length >= MAX_REGISTRO_REQUESTS) {
     return res.status(429).json({
       success: false,
       error: 'Demasiadas solicitudes de registro. Intenta en unos minutos.'
@@ -32,55 +38,79 @@ const rateLimitRegistro = (req, res, next) => {
   next();
 };
 
-// 🛡️ FUNCIÓN PARA SANITIZAR DATOS
-const sanitizeInput = (input) => {
-  if (!input) return '';
+// 🛡️ FUNCIÓN PARA SANITIZAR DATOS (solo strings válidos)
+const sanitizeInput = (input, maxLen = 100) => {
+  if (typeof input !== 'string') return '';
   return input
-    .toString()
     .trim()
-    .replace(/[<>"']/g, '') // Remover caracteres peligrosos
-    .substring(0, 100); // Limitar longitud
+    .replace(/[<>"'`\\]/g, '')
+    .replace(/[\x00-\x1F\x7F]/g, '')
+    .substring(0, maxLen);
+};
+
+// 🛡️ VALIDAR NOMBRE/APELLIDO (solo letras, espacios, acentos y guiones)
+const isValidName = (value) => {
+  return /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s'-]{2,50}$/.test(value);
 };
 
 // 🛡️ FUNCIÓN PARA VALIDAR EMAIL
 const isValidEmail = (email) => {
+  if (email.length > 100) return false;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   return emailRegex.test(email);
 };
 
-// 🛡️ FUNCIÓN PARA VALIDAR TELÉFONO GUATEMALTECO
+// 🛡️ FUNCIÓN PARA VALIDAR TELÉFONO GUATEMALTECO (8 dígitos)
 const isValidPhone = (phone) => {
-  if (!phone) return true; // Campo opcional
+  if (typeof phone !== 'string') return false;
   const cleanPhone = phone.replace(/\D/g, '');
-  return /^[2345678]\d{7}$/.test(cleanPhone); // Números guatemaltecos válidos
+  return /^[2345678]\d{7}$/.test(cleanPhone);
 };
 
 // 🤫 REGISTRO SILENCIOSO DE CLIENTE DESDE FORMULARIO DE CONTACTO
 router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
   try {
-    console.log('🤫 REGISTRO CONTACTO - Request recibido');
-    console.log('🌐 IP:', req.ip);
-    
-    let { nombre, apellido, email, telefono } = req.body;
+    let { nombre, apellido, email, telefono, website } = req.body || {};
 
-    // 🛡️ SANITIZAR TODOS LOS INPUTS
-    nombre = sanitizeInput(nombre);
-    apellido = sanitizeInput(apellido);
-    email = sanitizeInput(email);
-    telefono = sanitizeInput(telefono);
-
-    // 🔍 VALIDACIONES ESTRICTAS
-    if (!nombre || !apellido || !email) {
+    // 🕵️ HONEYPOT ANTI-BOT: si viene lleno, es un bot automatizado
+    if (typeof website === 'string' && website.trim().length > 0) {
       return res.status(400).json({
         success: false,
-        error: 'Datos incompletos: nombre, apellido y email son obligatorios'
+        error: 'Solicitud rechazada'
       });
     }
 
-    if (nombre.length < 2 || apellido.length < 2) {
+    // 🛡️ VALIDACIÓN ESTRICTA DE TIPOS
+    if (
+      typeof nombre !== 'string' ||
+      typeof apellido !== 'string' ||
+      typeof email !== 'string' ||
+      (telefono !== undefined && telefono !== null && typeof telefono !== 'string')
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Nombre y apellido deben tener al menos 2 caracteres'
+        error: 'Formato de datos inválido'
+      });
+    }
+
+    // 🛡️ SANITIZAR TODOS LOS INPUTS
+    nombre = sanitizeInput(nombre, 50);
+    apellido = sanitizeInput(apellido, 50);
+    email = sanitizeInput(email, 100);
+    telefono = sanitizeInput(telefono || '', 20);
+
+    // 🔍 VALIDACIONES ESTRICTAS
+    if (!nombre || !apellido || !email || !telefono) {
+      return res.status(400).json({
+        success: false,
+        error: 'Datos incompletos: nombre, apellido, email y teléfono son obligatorios'
+      });
+    }
+
+    if (!isValidName(nombre) || !isValidName(apellido)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Nombre y apellido deben tener entre 2 y 50 caracteres alfabéticos'
       });
     }
 
@@ -91,7 +121,7 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
       });
     }
 
-    if (telefono && !isValidPhone(telefono)) {
+    if (!isValidPhone(telefono)) {
       return res.status(400).json({
         success: false,
         error: 'Teléfono debe ser un número guatemalteco válido (8 dígitos)'
@@ -173,14 +203,7 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
 router.get('/test', (req, res) => {
   res.json({
     message: 'Ruta de contacto funcionando correctamente',
-    ip: req.ip,
-    timestamp: new Date().toISOString(),
-    endpoints: {
-      registro: 'POST /api/contacto/registro-contacto'
-    },
-    rateLimits: {
-      registro: '5 requests / 5 minutos por IP'
-    }
+    timestamp: new Date().toISOString()
   });
 });
 

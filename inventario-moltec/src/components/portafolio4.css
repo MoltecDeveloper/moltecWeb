@@ -10,9 +10,9 @@
    ============================================ */
 .portafolio-section {
   padding: 4rem 0;
-  background: #C6C6C4;
+  background: var(--moltec-surface-alt, #eef0f3);
   min-height: 600px;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .portafolio-container {
@@ -35,32 +35,33 @@
 
 .portafolio-title {
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 800;
   color: #131F2B;
   margin-bottom: 1.5rem;
   margin-top: 0;
   position: relative;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .portafolio-title::after {
   content: '';
-  width: 100px;
+  width: 90px;
   height: 4px;
-  background: #131F2B;
+  background: linear-gradient(90deg, #131F2B, #FFCC00);
   display: block;
-  margin: 0.5rem auto 0;
-  border-radius: 4px;
+  margin: 0.75rem auto 0;
+  border-radius: 2px;
 }
 
 .portafolio-subtitle {
   font-size: 1.125rem;
-  color: #6c757d;
+  color: #4a5568;
   max-width: 800px;
   margin: 0 auto;
   line-height: 1.6;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   text-align: center;
   padding: 0 1rem;
 }
@@ -154,7 +155,7 @@
   color: #131F2B;
   margin-bottom: 1rem;
   line-height: 1.2;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .portafolio-location {
@@ -463,9 +464,9 @@
   }
 
   .portafolio-carousel {
-    padding: 1.5rem 0.5rem;
-    margin: 0 -0.5rem;
-    border-radius: 8px;
+    padding: 1.5rem 0.75rem;
+    margin: 0;
+    border-radius: 12px;
   }
 
   .portafolio-project-title {

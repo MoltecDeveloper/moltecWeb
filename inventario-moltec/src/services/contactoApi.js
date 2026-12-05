@@ -32,14 +32,13 @@ class ContactoAPI {
   // 🤫 REGISTRO SILENCIOSO DE CLIENTE DESDE FORMULARIO DE CONTACTO
   async registrarClienteDesdeContacto(datosFormulario) {
     try {
-      console.log('🤫 Registro silencioso de cliente desde contacto');
-      
       // Mapear datos del formulario de contacto a formato de cliente
       const datosCliente = {
         nombre: datosFormulario.nombre,
         apellido: datosFormulario.apellido,
         email: datosFormulario.email,
-        telefono: datosFormulario.telefono
+        telefono: datosFormulario.telefono,
+        website: datosFormulario.website || ''
       };
 
       // ✅ CORREGIDO: Usar el endpoint correcto de contacto
@@ -50,13 +49,6 @@ class ContactoAPI {
           body: JSON.stringify(datosCliente)
         }
       );
-
-      // Log interno para seguimiento
-      if (response.existed) {
-        console.log('ℹ️ Cliente ya existía en la base de datos');
-      } else {
-        console.log('✅ Cliente registrado exitosamente en la base de datos');
-      }
 
       return response;
 
@@ -72,8 +64,6 @@ class ContactoAPI {
   // 📧 MÉTODO PRINCIPAL: REGISTRAR CLIENTE Y CONTINUAR CON EMAILJS
   async procesarFormularioContacto(datosFormulario) {
     try {
-      console.log('📧 Procesando formulario de contacto...');
-      
       // Primer paso: registrar cliente silenciosamente
       await this.registrarClienteDesdeContacto(datosFormulario);
       
