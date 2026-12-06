@@ -3,22 +3,17 @@ const express = require('express');
 const router = express.Router();
 const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
 
-// ✅ IMPORTAR TODAS LAS FUNCIONES (incluido registroSilencioso)
+// ✅ IMPORTAR FUNCIONES DEL CONTROLADOR
 const {
   obtenerClientes,
   crearCliente,
   actualizarCliente,
   eliminarCliente,
   obtenerEstadisticas,
-  buscarClientes,
-  registroSilencioso  // ← AGREGAR ESTA LÍNEA
+  buscarClientes
 } = require('../controllers/clientesController');
 
-// 🔓 RUTA PÚBLICA - Registro silencioso (SIN autenticación)
-// Esta ruta DEBE ir ANTES de router.use(verifyToken)
-router.post('/registro-silencioso', registroSilencioso);
-
-// 🔒 TODAS LAS DEMÁS RUTAS REQUIEREN AUTENTICACIÓN
+// 🔒 TODAS LAS RUTAS REQUIEREN AUTENTICACIÓN
 router.use(verifyToken);
 
 // 📋 RUTAS PARA CONSULTAS (todos los usuarios autenticados)

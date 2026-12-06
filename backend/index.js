@@ -25,7 +25,27 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors());
+const allowedOrigins = [
+  'https://www.grupomolet.info',
+  'https://grupomolet.info',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    : [])
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || /^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origen no permitido por CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json({ limit: '20kb' }));
 
 // Rutas de autenticación
@@ -49,17 +69,11 @@ app.get('/api/protected', verifyToken, (req, res) => {
   res.json({ message: `Hola ${req.user.usuario_usuario}, estás autenticado`, user: req.user });
 });
 
-// Ruta de prueba
+// Ruta mínima de salud (sin exponer rutas internas)
 app.get('/api/test', (req, res) => {
-  res.json({ 
-    message: 'Backend funcionando correctamente',
-    timestamp: new Date().toISOString(),
-    rutas: {
-      auth: '/api/auth',
-      materiales: '/api/materiales',
-      clientes: '/api/clientes',
-      contacto: '/api/contacto/registro-contacto' // ← NUEVA RUTA PÚBLICA
-    }
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString()
   });
 });
 

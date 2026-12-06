@@ -2,16 +2,23 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const {
+  registrarEnBitacora,
+  obtenerIpCliente,
+  obtenerPaisAproximado,
+  TIPOS_EVENTO
+} = require('../helpers/bitacoraHelper');
 
 // 🛡️ RATE LIMITING STORE
 const registroLimitStore = new Map();
+const rateLimitLoggedStore = new Map();
 
 // 🛡️ RATE LIMITING PARA REGISTRO DE CLIENTES
 const RATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutos
 const MAX_REGISTRO_REQUESTS = 5;
 
-const rateLimitRegistro = (req, res, next) => {
-  const clientIP = req.ip || req.socket?.remoteAddress || 'unknown';
+const rateLimitRegistro = async (req, res, next) => {
+  const clientIP = obtenerIpCliente(req);
   const now = Date.now();
 
   // Limpiar IPs expiradas para evitar fuga de memoria
@@ -23,10 +30,31 @@ const rateLimitRegistro = (req, res, next) => {
       registroLimitStore.set(ip, valid);
     }
   }
+  for (const [ip, loggedAt] of rateLimitLoggedStore.entries()) {
+    if (now - loggedAt >= RATE_WINDOW_MS) {
+      rateLimitLoggedStore.delete(ip);
+    }
+  }
 
   const recentRequests = registroLimitStore.get(clientIP) || [];
 
   if (recentRequests.length >= MAX_REGISTRO_REQUESTS) {
+    // Registrar activación de rate limit en bitácora (máximo 1 vez por ventana por IP)
+    if (!rateLimitLoggedStore.has(clientIP)) {
+      rateLimitLoggedStore.set(clientIP, now);
+      const pais = await obtenerPaisAproximado(req);
+      await registrarEnBitacora(
+        TIPOS_EVENTO.RATE_LIMIT_ACTIVADO,
+        1,
+        {
+          ruta: 'Formulario de contacto (/api/contacto/registro-contacto)',
+          motivo: `Límite de ${MAX_REGISTRO_REQUESTS} solicitudes en 5 minutos excedido`,
+          pais
+        },
+        req
+      );
+    }
+
     return res.status(429).json({
       success: false,
       error: 'Demasiadas solicitudes de registro. Intenta en unos minutos.'
@@ -128,6 +156,9 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
       });
     }
 
+    const cleanPhone = telefono ? telefono.replace(/\D/g, '') : null;
+    const pais = await obtenerPaisAproximado(req);
+
     // 🔍 VERIFICAR SI YA EXISTE EL CLIENTE
     const checkQuery = `
       SELECT 
@@ -144,6 +175,21 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
       const horasDesdeRegistro = existing[0].horas_desde_registro;
       
       console.log(`ℹ️ Cliente ya existe, registrado hace ${horasDesdeRegistro} horas`);
+
+      await registrarEnBitacora(
+        TIPOS_EVENTO.CLIENTE_REGISTRO_SILENCIOSO,
+        1,
+        {
+          id: existing[0].pk_cliente_id,
+          nombre,
+          apellido,
+          correo: email.toLowerCase(),
+          telefono: cleanPhone,
+          existed: true,
+          pais
+        },
+        req
+      );
       
       return res.json({
         success: true,
@@ -164,8 +210,6 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
       ) VALUES (?, ?, ?, ?, NOW())
     `;
     
-    const cleanPhone = telefono ? telefono.replace(/\D/g, '') : null;
-    
     const [result] = await db.query(insertQuery, [
       nombre,
       apellido,
@@ -174,6 +218,21 @@ router.post('/registro-contacto', rateLimitRegistro, async (req, res) => {
     ]);
 
     console.log(`✅ Nuevo cliente registrado con ID: ${result.insertId}`);
+
+    await registrarEnBitacora(
+      TIPOS_EVENTO.CLIENTE_REGISTRO_SILENCIOSO,
+      1,
+      {
+        id: result.insertId,
+        nombre,
+        apellido,
+        correo: email.toLowerCase(),
+        telefono: cleanPhone,
+        existed: false,
+        pais
+      },
+      req
+    );
 
     res.json({
       success: true,

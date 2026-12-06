@@ -82,6 +82,7 @@ const obtenerEstadisticasBitacora = async (req, res) => {
       WHEN bitacora_descripcion LIKE '%ELIMINADO%' THEN 'ELIMINADO'
       WHEN bitacora_descripcion LIKE '%INGRESO%' THEN 'INGRESO'
       WHEN bitacora_descripcion LIKE '%SALIDA%' THEN 'SALIDA'
+      WHEN bitacora_descripcion LIKE '%RATE_LIMIT%' THEN 'RATE_LIMIT'
       WHEN bitacora_descripcion LIKE '%LOGIN%' THEN 'LOGIN'
       WHEN bitacora_descripcion LIKE '%LOGOUT%' THEN 'LOGOUT'
       ELSE 'OTRO'

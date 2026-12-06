@@ -3,7 +3,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const db = require("../db");
 const { verifyToken } = require("../middleware/authMiddleware");
-const { registrarEnBitacora, TIPOS_EVENTO } = require("../helpers/bitacoraHelper");
+const { registrarEnBitacora, obtenerPaisAproximado, TIPOS_EVENTO } = require("../helpers/bitacoraHelper");
 
 const router = express.Router();
 
@@ -12,6 +12,7 @@ const DUMMY_PASSWORD_HASH = "$2b$10$CwTycUXWue0Thq9StjUM0uJ8lM7uO1uN0vS5L3n4N5yL
 
 // Rate limiting contra fuerza bruta en login (por IP + usuario)
 const loginAttemptsStore = new Map();
+const loginRateLoggedStore = new Map();
 const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutos
 const MAX_LOGIN_ATTEMPTS = 5;
 
@@ -20,6 +21,11 @@ const cleanupExpiredAttempts = () => {
   for (const [key, entry] of loginAttemptsStore.entries()) {
     if (now - entry.firstAttempt > LOGIN_WINDOW_MS) {
       loginAttemptsStore.delete(key);
+    }
+  }
+  for (const [key, loggedAt] of loginRateLoggedStore.entries()) {
+    if (now - loggedAt >= LOGIN_WINDOW_MS) {
+      loginRateLoggedStore.delete(key);
     }
   }
 };
@@ -81,6 +87,21 @@ router.post("/login", async (req, res) => {
 
     const rateKey = getLoginRateKey(req, userLogin);
     if (isLoginBlocked(rateKey)) {
+      if (!loginRateLoggedStore.has(rateKey)) {
+        loginRateLoggedStore.set(rateKey, Date.now());
+        const pais = await obtenerPaisAproximado(req);
+        await registrarEnBitacora(
+          TIPOS_EVENTO.RATE_LIMIT_ACTIVADO,
+          1,
+          {
+            ruta: "Login (/api/auth/login)",
+            usuario: userLogin,
+            motivo: `Bloqueo por ${MAX_LOGIN_ATTEMPTS} intentos fallidos en 15 minutos`,
+            pais,
+          },
+          req
+        );
+      }
       return res.status(429).json({
         error: "Demasiados intentos fallidos. Por favor espera 15 minutos antes de intentar nuevamente.",
       });

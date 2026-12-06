@@ -40,9 +40,10 @@ const TIPOS_EVENTO = {
   PROYECTO_ACTUALIZADO: "PROYECTO_ACTUALIZADO",
   PROYECTO_ELIMINADO: "PROYECTO_ELIMINADO",
 
-  // 🔐 SISTEMA
+  // 🔐 SISTEMA Y SEGURIDAD
   USUARIO_LOGIN: "USUARIO_LOGIN",
   USUARIO_LOGOUT: "USUARIO_LOGOUT",
+  RATE_LIMIT_ACTIVADO: "RATE_LIMIT_ACTIVADO",
   ERROR_SISTEMA: "ERROR_SISTEMA",
 };
 
@@ -141,8 +142,9 @@ const construirDescripcion = (tipoEvento, detalles = {}, req) => {
       break;
 
     case TIPOS_EVENTO.CLIENTE_REGISTRO_SILENCIOSO:
-      descripcion += ` - Cliente registrado desde contacto: "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
+      descripcion += ` - Contacto (${detalles.existed ? "cliente existente" : "nuevo cliente"}): "${detalles.nombre || ""} ${detalles.apellido || ""}"`.trim();
       if (detalles.correo) descripcion += ` (${detalles.correo})`;
+      if (detalles.telefono) descripcion += ` - Tel: ${detalles.telefono}`;
       if (detalles.id) descripcion += ` [ID: ${detalles.id}]`;
       break;
 
@@ -267,6 +269,12 @@ const construirDescripcion = (tipoEvento, detalles = {}, req) => {
       if (detalles.nombre) descripcion += ` (${detalles.nombre})`;
       break;
 
+    case TIPOS_EVENTO.RATE_LIMIT_ACTIVADO:
+      descripcion += ` - Rate limit activado en: ${detalles.ruta || "Ruta desconocida"}`;
+      if (detalles.usuario) descripcion += ` (Usuario: "${detalles.usuario}")`;
+      if (detalles.motivo) descripcion += ` - ${detalles.motivo}`;
+      break;
+
     case TIPOS_EVENTO.ERROR_SISTEMA:
       descripcion += ` - Error: ${detalles.mensaje || "Error no especificado"}`;
       break;
@@ -280,10 +288,59 @@ const construirDescripcion = (tipoEvento, detalles = {}, req) => {
       }
   }
 
-  // 🌐 Agregar información de IP DENTRO DE LA DESCRIPCIÓN
+  // 🌐 Agregar información de IP y posible país DENTRO DE LA DESCRIPCIÓN
   descripcion += ` | IP: ${ip}`;
+  if (detalles.pais) {
+    descripcion += ` | País: ${detalles.pais}`;
+  }
 
   return descripcion;
+};
+
+/**
+ * 🌍 OBTENER POSIBLE PAÍS A PARTIR DE HEADERS O IP (CON TIMEOUT CORTO)
+ */
+const esIpPrivadaOLocal = (ip) => {
+  if (!ip || ip === "IP desconocida" || ip === "Interno") return true;
+  return (
+    ip === "127.0.0.1" ||
+    ip === "::1" ||
+    ip.startsWith("10.") ||
+    ip.startsWith("192.168.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)
+  );
+};
+
+const obtenerPaisAproximado = async (req) => {
+  try {
+    // 1. Revisar headers estándar de proxy/CDN si existen
+    const headerCountry =
+      req?.headers?.["cf-ipcountry"] ||
+      req?.headers?.["x-vercel-ip-country"] ||
+      req?.headers?.["x-country-code"];
+    if (typeof headerCountry === "string" && headerCountry.trim()) {
+      return headerCountry.trim().toUpperCase();
+    }
+
+    const ip = obtenerIpCliente(req);
+    if (esIpPrivadaOLocal(ip)) {
+      return "Local / Red privada";
+    }
+
+    // 2. Consulta GeoIP ligera con timeout de 1.5s
+    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!response.ok) return "Desconocido";
+
+    const data = await response.json();
+    if (data && data.success && data.country) {
+      return data.country_code ? `${data.country} (${data.country_code})` : data.country;
+    }
+    return "Desconocido";
+  } catch {
+    return "Desconocido";
+  }
 };
 
 /**
@@ -350,5 +407,7 @@ const obtenerRegistrosBitacora = async (filtros = {}) => {
 module.exports = {
   registrarEnBitacora,
   obtenerRegistrosBitacora,
+  obtenerIpCliente,
+  obtenerPaisAproximado,
   TIPOS_EVENTO,
 };
