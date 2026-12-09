@@ -13,7 +13,9 @@
     <meta name="keywords" content="constructora Guatemala, MOLTEC, construcción Guatemala, remodelación Guatemala, oficinas corporativas, Grupo Molet, obras Guatemala" />
 
     <meta name="author" content="Constructora MOLTEC S.A." />
-    <meta name="robots" content="index, follow" />
+    <meta name="application-name" content="Constructora MOLTEC S.A." />
+    <meta name="apple-mobile-web-app-title" content="Constructora MOLTEC S.A." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
     <!-- CANONICAL -->
     <link rel="canonical" href="https://www.grupomolet.info/" />
@@ -41,6 +43,62 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+    <!-- ✅ SCHEMA WEBSITE (CLAVE PARA NOMBRE DEL SITIO EN GOOGLE) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Constructora MOLTEC S.A.",
+      "alternateName": ["Constructora MOLTEC", "MOLTEC", "Grupo Molet"],
+      "url": "https://www.grupomolet.info/"
+    }
+    </script>
+
+    <!-- ✅ SCHEMA SITELINKS (NAVEGACIÓN PRINCIPAL) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "itemListElement": [
+        {
+          "@type": "SiteNavigationElement",
+          "position": 1,
+          "name": "Quiénes Somos",
+          "description": "Conoce la historia, misión y experiencia de Constructora MOLTEC S.A. en Guatemala.",
+          "url": "https://www.grupomolet.info/#quienes"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 2,
+          "name": "Servicios",
+          "description": "Construcción de oficinas corporativas, remodelaciones, bodegas, clínicas y obra civil.",
+          "url": "https://www.grupomolet.info/#servicios"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 3,
+          "name": "Proyectos",
+          "description": "Portafolio de proyectos de construcción y remodelación ejecutados en Guatemala.",
+          "url": "https://www.grupomolet.info/#proyectos"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 4,
+          "name": "Ubicación",
+          "description": "Encuentra nuestra ubicación y cobertura en Ciudad de Guatemala.",
+          "url": "https://www.grupomolet.info/#ubicacion"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 5,
+          "name": "Contáctenos",
+          "description": "Solicita una cotización o asesoría para tu proyecto de construcción.",
+          "url": "https://www.grupomolet.info/#contacto"
+        }
+      ]
+    }
+    </script>
+
     <!-- ✅ SCHEMA PRINCIPAL (Organization - CLAVE PARA GOOGLE) -->
     <script type="application/ld+json">
     {
@@ -48,8 +106,10 @@
       "@type": "Organization",
       "name": "Constructora MOLTEC S.A.",
       "alternateName": "Grupo Molet",
-      "url": "https://www.grupomolet.info",
+      "url": "https://www.grupomolet.info/",
       "logo": "https://www.grupomolet.info/LogoMoltecV4.png",
+      "email": "admin@grupomolet.info",
+      "telephone": "+502 2212-4880",
       "sameAs": [
         "https://www.facebook.com/profile.php?id=100064695862060",
         "https://www.instagram.com/constructora.moltec/"
@@ -57,26 +117,76 @@
     }
     </script>
 
-    <!-- ✅ SCHEMA SECUNDARIO (Servicio específico) -->
+    <!-- ✅ SCHEMA SECUNDARIO (GeneralContractor - GEO y AEO) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "GeneralContractor",
       "name": "Constructora MOLTEC S.A.",
-      "url": "https://www.grupomolet.info",
+      "alternateName": "Grupo Molet",
+      "url": "https://www.grupomolet.info/",
       "logo": "https://www.grupomolet.info/LogoMoltecV4.png",
-      "description": "Constructora guatemalteca especializada en oficinas corporativas y remodelaciones.",
+      "image": "https://www.grupomolet.info/LogoMoltecV4.png",
+      "description": "Constructora MOLTEC S.A. es una empresa constructora en Guatemala especializada en construcción de oficinas corporativas, remodelaciones comerciales, bodegas industriales, clínicas médicas y obra civil.",
+      "email": "admin@grupomolet.info",
+      "telephone": "+502 2212-4880",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Ciudad de Guatemala",
+        "addressRegion": "Guatemala",
         "addressCountry": "GT"
       },
-      "areaServed": "Guatemala",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Guatemala"
+      },
+      "knowsAbout": [
+        "Construcción en Guatemala",
+        "Remodelación de oficinas corporativas",
+        "Construcción de bodegas industriales",
+        "Diseño y construcción de clínicas",
+        "Obra civil y ampliaciones"
+      ],
       "serviceType": [
         "Construcción de oficinas corporativas",
         "Remodelación de locales",
         "Construcción de bodegas",
-        "Diseño y construcción de clínicas"
+        "Diseño y construcción de clínicas",
+        "Obra civil y ampliaciones"
+      ]
+    }
+    </script>
+
+    <!-- ✅ SCHEMA FAQPage (AEO - Respuestas directas para buscadores e IA) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué servicios ofrece Constructora MOLTEC S.A. en Guatemala?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Constructora MOLTEC S.A. ofrece servicios de construcción y remodelación en Guatemala, incluyendo oficinas corporativas, locales comerciales, bodegas industriales, clínicas médicas, ampliaciones y obra civil."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿En qué zonas de Guatemala trabaja Constructora MOLTEC S.A.?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Constructora MOLTEC S.A. tiene sede en Ciudad de Guatemala y ejecuta proyectos de construcción y remodelación en toda Guatemala."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo contactar a Constructora MOLTEC S.A. para cotizar un proyecto?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Puedes comunicarte con Constructora MOLTEC S.A. al teléfono +502 2212-4880, escribir a admin@grupomolet.info o visitar la sección Contáctenos en https://www.grupomolet.info/#contacto."
+          }
+        }
       ]
     }
     </script>

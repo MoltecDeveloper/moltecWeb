@@ -1,8 +1,39 @@
-# robots.txt - Sistema de Inventario MOLTEC S.A.
-# Desarrollado en React + Vite + Node.js + MySQL
+# robots.txt - Constructora MOLTEC S.A. (https://www.grupomolet.info)
+# Optimizado para SEO, GEO (Generative Engine Optimization) y AEO (Answer Engine Optimization)
 
-# Permitir acceso a todos los buscadores
+# Permitir acceso a todos los buscadores tradicionales
 User-agent: *
+Allow: /
+
+# Permitir explícitamente rastreadores de IA y motores de respuesta (GEO / AEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
 Allow: /
 
 # Bloquear acceso a carpetas del sistema y backend
@@ -14,12 +45,11 @@ Disallow: /*.env$
 
 # Permitir acceso a recursos públicos
 Allow: /assets/
+Allow: /LogoMoltecV4.png
 Allow: /LogoMoltecV5.png
+Allow: /llms.txt
 Allow: /*.css$
 Allow: /*.js$
 
-# Velocidad de rastreo (1 segundo entre solicitudes)
-Crawl-delay: 1
-
-# Sitemap (descomenta cuando tengas uno)
-# Sitemap: https://tudominio.com/sitemap.xml
+# Sitemap oficial
+Sitemap: https://www.grupomolet.info/sitemap.xml
