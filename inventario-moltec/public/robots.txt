@@ -48,6 +48,7 @@ Allow: /assets/
 Allow: /LogoMoltecV4.png
 Allow: /LogoMoltecV5.png
 Allow: /llms.txt
+Allow: /sitemap.xml
 Allow: /*.css$
 Allow: /*.js$
 
